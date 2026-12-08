@@ -190,6 +190,8 @@ Dans la section **Mise en miroir du trafic (*Traffic Mirroring*)** du VPC, on co
 
 ![](Pasted%20image%2020261208103116.png)
 
+**Remarque sur le filtre (`tmf-025c669d4499d698d`) :** les règles entrantes doivent bien filtrer sur la **plage de ports de destination** (`80` et `443`) et laisser le port source libre (`0.0.0.0/0`), car les requêtes HTTP des clients arrivent depuis un port source éphémère vers le port destination `80` de `web`.
+
 Ce mécanisme permet à la sonde IDS de recevoir une copie passive des paquets définis par le filtre sans impacter la latence ni la disponibilité du trafic applicatif.
 
 # Durcissement des groupes de sécurité
@@ -294,6 +296,26 @@ Une fois le routage et les règles de filtrage validés, on installe l'applicati
 ![](Pasted%20image%2020261208105750.png)
 
 Cela confirme le bon fonctionnement de l'ensemble de la chaîne : résolution de la route publique via `INTERNET-GATEWAY-VPC-TP1`, filtrage entrant sur le port TCP 80 par `GPB-VPC-TP1`, et capacité de l'instance `web` à récupérer ses dépendances en sortie.
+
+## Décapsulation VXLAN et validation de la détection Snort
+
+Une fois l'application web en ligne, on valide la détection sur `ids`. AWS *Traffic Mirroring* encapsulant les paquets copiés dans du **VXLAN (`UDP 4789`)**, on crée une interface virtuelle `vxlan0` sur `ids` et on passe `-k none` à `Snort` afin d'ignorer les checksums TCP invalidés par l'offloading réseau EC2 :
+
+```bash
+sudo ip link add vxlan0 type vxlan id 16511041 dev ens5 dstport 4789
+sudo ip link set vxlan0 up
+sudo systemctl stop snort
+sudo snort -A console -q -k none -c /etc/snort/snort.conf -i vxlan0
+```
+
+En envoyant une requête contenant `%27` sur le port `80` de `web` (`curl "http://54.205.122.159/DVWA/login.php?id=%27"`), on observe bien le paquet dans le tunnel VXLAN (`tcpdump -i ens5 -nn udp port 4789`) puis le déclenchement immédiat de la règle Snort :
+
+```text
+12/08-13:30:44.693810  [**] [1:100000001:0] Error Based SQL Injection Detected [**] [Priority: 0] {TCP} 185.185.119.35:61876 -> 10.0.0.4:80
+12/08-13:30:47.148344  [**] [1:100000001:0] Error Based SQL Injection Detected [**] [Priority: 0] {TCP} 185.185.119.35:61877 -> 10.0.0.4:80
+```
+
+![](Pasted%20image%2020261208143150.png)
 
 # Automatisation via un script python
 

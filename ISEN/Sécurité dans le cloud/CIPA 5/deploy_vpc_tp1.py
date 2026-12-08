@@ -365,19 +365,33 @@ def configure_traffic_mirroring(
 ) -> dict[str, str | None]:
     """Crée le Traffic Mirror Filter et, si les ENI sont fournies, la Target et la Session."""
     tm_filter = ec2.create_traffic_mirror_filter(
-        Description=f"Filtre mirroring {suffix} (capture trafic HTTP/HTTPS/all)",
+        Description=f"Filtre mirroring {suffix} (HTTP/HTTPS)",
         TagSpecifications=_tags("traffic-mirror-filter", f"TRAFFIC-FILTER-{suffix}"),
     )
     filter_id = tm_filter["TrafficMirrorFilter"]["TrafficMirrorFilterId"]
 
-    for direction in ("ingress", "egress"):
+    for rule_num, port, label in ((100, 80, "HTTP"), (200, 443, "HTTPS")):
         ec2.create_traffic_mirror_filter_rule(
             TrafficMirrorFilterId=filter_id,
-            TrafficDirection=direction,
-            RuleNumber=100,
+            TrafficDirection="ingress",
+            RuleNumber=rule_num,
             RuleAction="accept",
+            Protocol=6,
+            DestinationPortRange={"FromPort": port, "ToPort": port},
             SourceCidrBlock="0.0.0.0/0",
             DestinationCidrBlock="0.0.0.0/0",
+            Description=f"{label} entrant",
+        )
+        ec2.create_traffic_mirror_filter_rule(
+            TrafficMirrorFilterId=filter_id,
+            TrafficDirection="egress",
+            RuleNumber=rule_num,
+            RuleAction="accept",
+            Protocol=6,
+            SourcePortRange={"FromPort": port, "ToPort": port},
+            SourceCidrBlock="0.0.0.0/0",
+            DestinationCidrBlock="0.0.0.0/0",
+            Description=f"{label} sortant",
         )
     print(f"[+] Traffic Mirror Filter créé (TRAFFIC-FILTER-{suffix}) : {filter_id}")
 
