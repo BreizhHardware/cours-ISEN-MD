@@ -8,6 +8,7 @@ from botocore.exceptions import ClientError
 DEFAULT_REGION = "us-east-1"
 DEFAULT_AZ = "us-east-1a"
 DEFAULT_SSH_CIDR = "185.185.119.35/32"
+DEFAULT_SUFFIX = "VPC-TP1"
 
 VPC_CIDR = "10.0.0.0/24"
 PUBLIC_SUBNET_CIDR = "10.0.0.0/28"
@@ -24,28 +25,28 @@ def _tags(resource_type: str, name: str) -> list[dict]:
     ]
 
 
-def create_vpc(ec2) -> str:
-    """Crée le VPC-TP1 et active le support DNS."""
+def create_vpc(ec2, suffix: str) -> str:
+    """Crée le VPC et active le support DNS."""
     resp = ec2.create_vpc(
         CidrBlock=VPC_CIDR,
-        TagSpecifications=_tags("vpc", "VPC-TP1"),
+        TagSpecifications=_tags("vpc", suffix),
     )
     vpc_id = resp["Vpc"]["VpcId"]
     ec2.get_waiter("vpc_available").wait(VpcIds=[vpc_id])
 
     ec2.modify_vpc_attribute(VpcId=vpc_id, EnableDnsSupport={"Value": True})
     ec2.modify_vpc_attribute(VpcId=vpc_id, EnableDnsHostnames={"Value": True})
-    print(f"[+] VPC créé : {vpc_id} ({VPC_CIDR})")
+    print(f"[+] VPC créé ({suffix}) : {vpc_id} ({VPC_CIDR})")
     return vpc_id
 
 
-def create_subnets(ec2, vpc_id: str, az: str) -> tuple[str, str]:
+def create_subnets(ec2, vpc_id: str, az: str, suffix: str) -> tuple[str, str]:
     """Crée les sous-réseaux public et privé dans le VPC."""
     pub = ec2.create_subnet(
         VpcId=vpc_id,
         CidrBlock=PUBLIC_SUBNET_CIDR,
         AvailabilityZone=az,
-        TagSpecifications=_tags("subnet", "PUBLIC-SUB-VPC-TP1"),
+        TagSpecifications=_tags("subnet", f"PUBLIC-SUB-{suffix}"),
     )
     pub_id = pub["Subnet"]["SubnetId"]
     ec2.modify_subnet_attribute(SubnetId=pub_id, MapPublicIpOnLaunch={"Value": True})
@@ -54,31 +55,31 @@ def create_subnets(ec2, vpc_id: str, az: str) -> tuple[str, str]:
         VpcId=vpc_id,
         CidrBlock=PRIVATE_SUBNET_CIDR,
         AvailabilityZone=az,
-        TagSpecifications=_tags("subnet", "PRIVATE-SUB-VPC-TP1"),
+        TagSpecifications=_tags("subnet", f"PRIVATE-SUB-{suffix}"),
     )
     priv_id = priv["Subnet"]["SubnetId"]
 
-    print(f"[+] Sous-réseau public : {pub_id} ({PUBLIC_SUBNET_CIDR})")
-    print(f"[+] Sous-réseau privé  : {priv_id} ({PRIVATE_SUBNET_CIDR})")
+    print(f"[+] Sous-réseau public (PUBLIC-SUB-{suffix}) : {pub_id} ({PUBLIC_SUBNET_CIDR})")
+    print(f"[+] Sous-réseau privé  (PRIVATE-SUB-{suffix}) : {priv_id} ({PRIVATE_SUBNET_CIDR})")
     return pub_id, priv_id
 
 
-def create_internet_gateway(ec2, vpc_id: str) -> str:
+def create_internet_gateway(ec2, vpc_id: str, suffix: str) -> str:
     """Crée l'Internet Gateway et l'attache au VPC."""
     igw = ec2.create_internet_gateway(
-        TagSpecifications=_tags("internet-gateway", "INTERNET-GATEWAY-VPC-TP1")
+        TagSpecifications=_tags("internet-gateway", f"INTERNET-GATEWAY-{suffix}")
     )
     igw_id = igw["InternetGateway"]["InternetGatewayId"]
     ec2.attach_internet_gateway(InternetGatewayId=igw_id, VpcId=vpc_id)
-    print(f"[+] Internet Gateway attachée : {igw_id}")
+    print(f"[+] Internet Gateway attachée (INTERNET-GATEWAY-{suffix}) : {igw_id}")
     return igw_id
 
 
-def create_nat_gateway(ec2, public_subnet_id: str) -> tuple[str, str]:
+def create_nat_gateway(ec2, public_subnet_id: str, suffix: str) -> tuple[str, str]:
     """Alloue une Elastic IP puis crée la NAT Gateway dans le sous-réseau public."""
     eip = ec2.allocate_address(
         Domain="vpc",
-        TagSpecifications=_tags("elastic-ip", "EIP-NAT-VPC-TP1"),
+        TagSpecifications=_tags("elastic-ip", f"EIP-NAT-{suffix}"),
     )
     alloc_id = eip["AllocationId"]
 
@@ -86,12 +87,12 @@ def create_nat_gateway(ec2, public_subnet_id: str) -> tuple[str, str]:
         SubnetId=public_subnet_id,
         AllocationId=alloc_id,
         ConnectivityType="public",
-        TagSpecifications=_tags("natgateway", "NAT-GATEWAY-VPC-TP1"),
+        TagSpecifications=_tags("natgateway", f"NAT-GATEWAY-{suffix}"),
     )
     nat_id = nat["NatGateway"]["NatGatewayId"]
     print(f"[*] Création de la NAT Gateway {nat_id} (attente disponibilité)...")
     ec2.get_waiter("nat_gateway_available").wait(NatGatewayIds=[nat_id])
-    print(f"[+] NAT Gateway disponible : {nat_id} (EIP: {alloc_id})")
+    print(f"[+] NAT Gateway disponible (NAT-GATEWAY-{suffix}) : {nat_id} (EIP: {alloc_id})")
     return nat_id, alloc_id
 
 
@@ -102,11 +103,12 @@ def configure_route_tables(
     priv_subnet_id: str,
     igw_id: str,
     nat_id: str,
+    suffix: str,
 ) -> tuple[str, str]:
     """Crée et associe les tables de routage publique et privée."""
     pub_rt = ec2.create_route_table(
         VpcId=vpc_id,
-        TagSpecifications=_tags("route-table", "PUBLIC-ROOTING-VPC-TP1"),
+        TagSpecifications=_tags("route-table", f"PUBLIC-ROOTING-{suffix}"),
     )
     pub_rt_id = pub_rt["RouteTable"]["RouteTableId"]
     ec2.create_route(
@@ -118,7 +120,7 @@ def configure_route_tables(
 
     priv_rt = ec2.create_route_table(
         VpcId=vpc_id,
-        TagSpecifications=_tags("route-table", "PRIVATE-ROOTING-VPC-TP1"),
+        TagSpecifications=_tags("route-table", f"PRIVATE-ROOTING-{suffix}"),
     )
     priv_rt_id = priv_rt["RouteTable"]["RouteTableId"]
     ec2.create_route(
@@ -128,8 +130,8 @@ def configure_route_tables(
     )
     ec2.associate_route_table(RouteTableId=priv_rt_id, SubnetId=priv_subnet_id)
 
-    print(f"[+] Table de routage publique : {pub_rt_id} -> {igw_id}")
-    print(f"[+] Table de routage privée   : {priv_rt_id} -> {nat_id}")
+    print(f"[+] Table de routage publique (PUBLIC-ROOTING-{suffix})  : {pub_rt_id} -> {igw_id}")
+    print(f"[+] Table de routage privée   (PRIVATE-ROOTING-{suffix}) : {priv_rt_id} -> {nat_id}")
     return pub_rt_id, priv_rt_id
 
 
@@ -142,13 +144,18 @@ def _replace_default_egress(ec2, sg_id: str, permissions: list[dict]) -> None:
     ec2.authorize_security_group_egress(GroupId=sg_id, IpPermissions=permissions)
 
 
-def create_security_groups(ec2, vpc_id: str, ssh_cidr: str) -> tuple[str, str]:
-    """Crée GPB-VPC-TP1 (public) et GPR-VPC-TP1 (privé) avec les règles du TP1."""
+def create_security_groups(
+    ec2, vpc_id: str, ssh_cidr: str, suffix: str
+) -> tuple[str, str]:
+    """Crée GPB-<suffix> (public) et GPR-<suffix> (privé) avec les règles du TP1."""
+    gpb_name = f"GPB-{suffix}"
+    gpr_name = f"GPR-{suffix}"
+
     gpb = ec2.create_security_group(
-        GroupName="GPB-VPC-TP1",
+        GroupName=gpb_name,
         Description="Public",
         VpcId=vpc_id,
-        TagSpecifications=_tags("security-group", "GPB-VPC-TP1"),
+        TagSpecifications=_tags("security-group", gpb_name),
     )
     gpb_id = gpb["GroupId"]
 
@@ -203,10 +210,10 @@ def create_security_groups(ec2, vpc_id: str, ssh_cidr: str) -> tuple[str, str]:
     )
 
     gpr = ec2.create_security_group(
-        GroupName="GPR-VPC-TP1",
+        GroupName=gpr_name,
         Description="prive",
         VpcId=vpc_id,
-        TagSpecifications=_tags("security-group", "GPR-VPC-TP1"),
+        TagSpecifications=_tags("security-group", gpr_name),
     )
     gpr_id = gpr["GroupId"]
 
@@ -218,7 +225,7 @@ def create_security_groups(ec2, vpc_id: str, ssh_cidr: str) -> tuple[str, str]:
                 "FromPort": 22,
                 "ToPort": 22,
                 "UserIdGroupPairs": [
-                    {"GroupId": gpb_id, "Description": "SSH depuis GPB-VPC-TP1"}
+                    {"GroupId": gpb_id, "Description": f"SSH depuis {gpb_name}"}
                 ],
             }
         ],
@@ -242,8 +249,8 @@ def create_security_groups(ec2, vpc_id: str, ssh_cidr: str) -> tuple[str, str]:
         ],
     )
 
-    print(f"[+] Security Group public : {gpb_id} (GPB-VPC-TP1)")
-    print(f"[+] Security Group privé  : {gpr_id} (GPR-VPC-TP1)")
+    print(f"[+] Security Group public ({gpb_name}) : {gpb_id}")
+    print(f"[+] Security Group privé  ({gpr_name}) : {gpr_id}")
     return gpb_id, gpr_id
 
 
@@ -284,11 +291,12 @@ def configure_nacls(
     pub_subnet_id: str,
     priv_subnet_id: str,
     ssh_cidr: str,
+    suffix: str,
 ) -> tuple[str, str]:
     """Crée et associe des NACL stateless cohérentes avec les flux du TP1."""
     pub_nacl = ec2.create_network_acl(
         VpcId=vpc_id,
-        TagSpecifications=_tags("network-acl", "PUBLIC-NACL-VPC-TP1"),
+        TagSpecifications=_tags("network-acl", f"PUBLIC-NACL-{suffix}"),
     )
     pub_nacl_id = pub_nacl["NetworkAcl"]["NetworkAclId"]
 
@@ -315,7 +323,7 @@ def configure_nacls(
 
     priv_nacl = ec2.create_network_acl(
         VpcId=vpc_id,
-        TagSpecifications=_tags("network-acl", "PRIVATE-NACL-VPC-TP1"),
+        TagSpecifications=_tags("network-acl", f"PRIVATE-NACL-{suffix}"),
     )
     priv_nacl_id = priv_nacl["NetworkAcl"]["NetworkAclId"]
 
@@ -333,20 +341,21 @@ def configure_nacls(
     )
     _associate_nacl_to_subnet(ec2, priv_nacl_id, priv_subnet_id)
 
-    print(f"[+] NACL publique : {pub_nacl_id} -> {pub_subnet_id}")
-    print(f"[+] NACL privée   : {priv_nacl_id} -> {priv_subnet_id}")
+    print(f"[+] NACL publique (PUBLIC-NACL-{suffix})  : {pub_nacl_id} -> {pub_subnet_id}")
+    print(f"[+] NACL privée   (PRIVATE-NACL-{suffix}) : {priv_nacl_id} -> {priv_subnet_id}")
     return pub_nacl_id, priv_nacl_id
 
 
 def configure_traffic_mirroring(
     ec2,
+    suffix: str,
     source_eni_id: str | None = None,
     target_eni_id: str | None = None,
 ) -> dict[str, str | None]:
     """Crée le Traffic Mirror Filter et, si les ENI sont fournies, la Target et la Session."""
     tm_filter = ec2.create_traffic_mirror_filter(
-        Description="Filtre mirroring TP1 (capture trafic HTTP/HTTPS/all)",
-        TagSpecifications=_tags("traffic-mirror-filter", "TRAFFIC-FILTER-VPC-TP1"),
+        Description=f"Filtre mirroring {suffix} (capture trafic HTTP/HTTPS/all)",
+        TagSpecifications=_tags("traffic-mirror-filter", f"TRAFFIC-FILTER-{suffix}"),
     )
     filter_id = tm_filter["TrafficMirrorFilter"]["TrafficMirrorFilterId"]
 
@@ -359,7 +368,7 @@ def configure_traffic_mirroring(
             SourceCidrBlock="0.0.0.0/0",
             DestinationCidrBlock="0.0.0.0/0",
         )
-    print(f"[+] Traffic Mirror Filter créé : {filter_id}")
+    print(f"[+] Traffic Mirror Filter créé (TRAFFIC-FILTER-{suffix}) : {filter_id}")
 
     target_id = None
     session_id = None
@@ -367,11 +376,11 @@ def configure_traffic_mirroring(
     if target_eni_id:
         tm_target = ec2.create_traffic_mirror_target(
             NetworkInterfaceId=target_eni_id,
-            Description="Cible IDS TP1",
-            TagSpecifications=_tags("traffic-mirror-target", "TRAFFIC-TARGET-IDS-TP1"),
+            Description=f"Cible IDS {suffix}",
+            TagSpecifications=_tags("traffic-mirror-target", f"TRAFFIC-TARGET-IDS-{suffix}"),
         )
         target_id = tm_target["TrafficMirrorTarget"]["TrafficMirrorTargetId"]
-        print(f"[+] Traffic Mirror Target créée : {target_id} (ENI {target_eni_id})")
+        print(f"[+] Traffic Mirror Target créée (TRAFFIC-TARGET-IDS-{suffix}) : {target_id} (ENI {target_eni_id})")
 
     if source_eni_id and target_id:
         tm_session = ec2.create_traffic_mirror_session(
@@ -379,13 +388,13 @@ def configure_traffic_mirroring(
             TrafficMirrorTargetId=target_id,
             TrafficMirrorFilterId=filter_id,
             SessionNumber=1,
-            Description="Session monitoring web -> ids",
+            Description=f"Session monitoring web -> ids ({suffix})",
             TagSpecifications=_tags(
-                "traffic-mirror-session", "TRAFFIC-MONITORING-WEB-TP1"
+                "traffic-mirror-session", f"TRAFFIC-MONITORING-WEB-{suffix}"
             ),
         )
         session_id = tm_session["TrafficMirrorSession"]["TrafficMirrorSessionId"]
-        print(f"[+] Traffic Mirror Session créée : {session_id}")
+        print(f"[+] Traffic Mirror Session créée (TRAFFIC-MONITORING-WEB-{suffix}) : {session_id}")
     else:
         print(
             "[!] Traffic Mirror Target/Session non créées : aucune ENI source/cible "
@@ -401,6 +410,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Déploie l'infrastructure réseau AWS du TP1 (VPC, subnets, routes, IGW, NAT, SG, NACL, mirroring)."
     )
+    parser.add_argument("--suffix", default=DEFAULT_SUFFIX, help="Suffixe de nommage des ressources (défaut: VPC-TP1)")
     parser.add_argument("--region", default=DEFAULT_REGION, help="Région AWS (défaut: us-east-1)")
     parser.add_argument("--az", default=DEFAULT_AZ, help="Zone de disponibilité (défaut: us-east-1a)")
     parser.add_argument("--ssh-cidr", default=DEFAULT_SSH_CIDR, help="CIDR autorisé en SSH entrant")
@@ -412,23 +422,24 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Point d'entrée principal du déploiement réseau."""
     args = parse_args()
+    suffix = args.suffix
     ec2 = boto3.client("ec2", region_name=args.region)
 
     try:
-        vpc_id = create_vpc(ec2)
-        pub_sub_id, priv_sub_id = create_subnets(ec2, vpc_id, args.az)
-        igw_id = create_internet_gateway(ec2, vpc_id)
-        nat_id, eip_alloc_id = create_nat_gateway(ec2, pub_sub_id)
+        vpc_id = create_vpc(ec2, suffix)
+        pub_sub_id, priv_sub_id = create_subnets(ec2, vpc_id, args.az, suffix)
+        igw_id = create_internet_gateway(ec2, vpc_id, suffix)
+        nat_id, eip_alloc_id = create_nat_gateway(ec2, pub_sub_id, suffix)
         pub_rt_id, priv_rt_id = configure_route_tables(
-            ec2, vpc_id, pub_sub_id, priv_sub_id, igw_id, nat_id
+            ec2, vpc_id, pub_sub_id, priv_sub_id, igw_id, nat_id, suffix
         )
-        gpb_id, gpr_id = create_security_groups(ec2, vpc_id, args.ssh_cidr)
+        gpb_id, gpr_id = create_security_groups(ec2, vpc_id, args.ssh_cidr, suffix)
         pub_nacl_id, priv_nacl_id = configure_nacls(
-            ec2, vpc_id, pub_sub_id, priv_sub_id, args.ssh_cidr
+            ec2, vpc_id, pub_sub_id, priv_sub_id, args.ssh_cidr, suffix
         )
-        mirror = configure_traffic_mirroring(ec2, args.source_eni, args.target_eni)
+        mirror = configure_traffic_mirroring(ec2, suffix, args.source_eni, args.target_eni)
 
-        print("\n=== Récapitulatif de l'infrastructure créée ===")
+        print(f"\n=== Récapitulatif de l'infrastructure créée ({suffix}) ===")
         print(f"VPC                    : {vpc_id}")
         print(f"Subnet public          : {pub_sub_id}")
         print(f"Subnet privé           : {priv_sub_id}")

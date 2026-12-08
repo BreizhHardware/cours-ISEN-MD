@@ -10,5 +10,6 @@
     "downscalePercent": 78
   },
   "useMarkdownLinks": true,
-  "openBehavior": "daily"
+  "openBehavior": "daily",
+  "attachmentFolderPath": "media"
 }
