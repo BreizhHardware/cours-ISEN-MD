@@ -32,6 +32,18 @@
             }
           },
           {
+            "id": "a7a049433735f0e2",
+            "type": "leaf",
+            "state": {
+              "type": "pdf",
+              "state": {
+                "file": "ISEN/Sécurité dans le cloud/CIPA 5/VPC-Slides.pdf"
+              },
+              "icon": "lucide-file-text",
+              "title": "VPC-Slides"
+            }
+          },
+          {
             "id": "9d2d444c5c8e3a31",
             "type": "leaf",
             "state": {

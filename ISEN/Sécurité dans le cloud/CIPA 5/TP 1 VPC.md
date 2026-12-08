@@ -64,7 +64,7 @@ L'architecture mise en place sépare les ressources en deux zones distinctes :
 
 ## Création du VPC
 
-On commence par créer un VPC dédié nommé **`VPC-TP1`** (`vpc-0103f8a4f2eae506a`) avec le bloc d'adresses IPv4 **`10.0.0.0/24`**.
+On commence par créer un VPC dédié nommé **`VPC-TP1`** avec le bloc d'adresses IPv4 **`10.0.0.0/24`**.
 
 ![](Pasted%20image%2020261208100750.png)
 
@@ -72,26 +72,26 @@ On commence par créer un VPC dédié nommé **`VPC-TP1`** (`vpc-0103f8a4f2eae50
 
 À l'intérieur de `VPC-TP1`, on crée deux sous-réseaux distincts afin de séparer la surface exposée des ressources internes :
 
-| Nom du sous-réseau | Identifiant | Rôle | État |
-| :--- | :---: | :--- | :---: |
-| `PUBLIC-SUB-VPC-TP1` | `subnet-0142bd770f8a10c0a` | Hébergement des ressources exposées (`web`, passerelle NAT) | `Available` |
-| `PRIVATE-SUB-VPC-TP1` | `subnet-0ab0b78e51d1478c9` | Hébergement des ressources internes non exposées (`bdd`, plage `10.0.0.16/28`) | `Available` |
+| Nom du sous-réseau    | Rôle                                                                           |    État     |
+| :-------------------- | :----------------------------------------------------------------------------- | :---------: |
+| `PUBLIC-SUB-VPC-TP1`  | Hébergement des ressources exposées (`web`, passerelle NAT)                    | `Available` |
+| `PRIVATE-SUB-VPC-TP1` | Hébergement des ressources internes non exposées (`bdd`, plage `10.0.0.16/28`) | `Available` |
 
 ![](Pasted%20image%2020261208100804.png)
 
 ## Tables de routage et passerelle Internet
 
-Pour différencier le comportement réseau des deux sous-réseaux, deux tables de routage dédiées sont créées en plus de la table principale par défaut (`rtb-0ddfe2ee413c8a139`) :
+Pour différencier le comportement réseau des deux sous-réseaux, deux tables de routage dédiées sont créées en plus de la table principale par défaut :
 
-| Table de routage | Identifiant | Sous-réseau associé | Principale |
-| :--- | :---: | :--- | :---: |
-| `PUBLIC-ROOTING-VPC-TP1` | `rtb-0defa60c1157ba3ba` | `subnet-0142bd770f8a10c0a` (`PUBLIC-SUB-VPC-TP1`) | Non |
-| `PRIVATE-ROOTING-VPC-TP1` | `rtb-0604b50a10c6943f9` | `subnet-0ab0b78e51d1478c9` (`PRIVATE-SUB-VPC-TP1`) | Non |
-| *(Table par défaut)* | `rtb-0ddfe2ee413c8a139` | Aucune association explicite | Oui |
+| Table de routage          | Sous-réseau associé                                | Principale |
+| :------------------------ | :------------------------------------------------- | :--------: |
+| `PUBLIC-ROOTING-VPC-TP1`  | `subnet-0142bd770f8a10c0a` (`PUBLIC-SUB-VPC-TP1`)  |    Non     |
+| `PRIVATE-ROOTING-VPC-TP1` | `subnet-0ab0b78e51d1478c9` (`PRIVATE-SUB-VPC-TP1`) |    Non     |
+| *(Table par défaut)*      | Aucune association explicite                       |    Oui     |
 
 ![](Pasted%20image%2020261208100814.png)
 
-On crée ensuite une passerelle Internet (**Internet Gateway**) nommée **`INTERNET-GATEWAY-VPC-TP1`** (`igw-0271e6d33242984c6`) et on l'attache à `VPC-TP1` (`vpc-0103f8a4f2eae506a`). C'est elle qui assure le routage entre le sous-réseau public et Internet via la table `PUBLIC-ROOTING-VPC-TP1`.
+On crée ensuite une passerelle Internet (**Internet Gateway**) nommée **`INTERNET-GATEWAY-VPC-TP1`** et on l'attache à `VPC-TP1`. C'est elle qui assure le routage entre le sous-réseau public et Internet via la table `PUBLIC-ROOTING-VPC-TP1`.
 
 ![](Pasted%20image%2020261208100824.png)
 
@@ -99,17 +99,17 @@ On crée ensuite une passerelle Internet (**Internet Gateway**) nommée **`INTER
 
 ## Création initiale des groupes de sécurité
 
-Avant de lancer les instances EC2, on crée deux groupes de sécurité dans `VPC-TP1` (en plus du groupe `default` `sg-00ca4a1fbf7908155`) afin d'appliquer le principe du moindre privilège :
-- **`GPB-VPC-TP1`** (`sg-0adb599ec4f7c5899`, description `Public`) pour les ressources du sous-réseau public.
-- **`GPR-VPC-TP1`** (`sg-07bc5f0e8370d834c`, description `prive`) pour les ressources du sous-réseau privé.
+Avant de lancer les instances EC2, on crée deux groupes de sécurité dans `VPC-TP1` (en plus du groupe `default`) afin d'appliquer le principe du moindre privilège :
+- **`GPB-VPC-TP1`** pour les ressources du sous-réseau public.
+- **`GPR-VPC-TP1`** pour les ressources du sous-réseau privé.
 
 ![](Pasted%20image%2020261208101004.png)
 
 ## Lancement des instances `web` et `bdd`
 
 On déploie deux instances EC2 de type `t3.micro` dans la zone de disponibilité `us-east-1a` :
-- **`web`** (`i-037212d781b300fd0`), placée dans le sous-réseau public avec l'adresse IP privée `10.0.0.4` et une IPv4 publique (`54.205.122.159`).
-- **`bdd`** (`i-048c85e9f3c0c0763`), placée dans le sous-réseau privé `PRIVATE-SUB-VPC-TP1` (`subnet-0ab0b78e51d1478c9`) avec l'adresse IP privée **`10.0.0.24`** et aucune adresse IPv4 publique.
+- **`web`**, placée dans le sous-réseau public avec l'adresse IP privée `10.0.0.4` et une IPv4 publique (`54.205.122.159`).
+- **`bdd`**, placée dans le sous-réseau privé `PRIVATE-SUB-VPC-TP1` avec l'adresse IP privée **`10.0.0.24`** et aucune adresse IPv4 publique.
 
 ![](Pasted%20image%2020261208100848.png)
 
@@ -139,13 +139,12 @@ Cela confirme que le sous-réseau privé est bien isolé : l'instance `bdd` ne d
 
 Pour permettre à `bdd` d'accéder à Internet en sortie (mises à jour système, installation de paquets) sans jamais l'exposer aux connexions entrantes, on déploie une **passerelle NAT** publique dans le sous-réseau public :
 - **Nom** : `NAT-GATEWAY-VPC-TP1`
-- **Identifiant** : `nat-042eb879d729f3ab8`
 - **Type de connectivité** : `Public`
 - **Mode de disponibilité** : `Zonal`
 
 ![](Pasted%20image%2020261208100836.png)
 
-On met ensuite à jour la table de routage **`PRIVATE-ROOTING-VPC-TP1`** (`rtb-0604b50a10c6943f9`) pour router tout le trafic hors VPC (`0.0.0.0/0`) vers la passerelle NAT :
+On met ensuite à jour la table de routage **`PRIVATE-ROOTING-VPC-TP1`** pour router tout le trafic hors VPC (`0.0.0.0/0`) vers la passerelle NAT :
 
 | Destination | Cible | Statut | Rôle |
 | :--- | :--- | :---: | :--- |
@@ -158,9 +157,23 @@ On met ensuite à jour la table de routage **`PRIVATE-ROOTING-VPC-TP1`** (`rtb-0
 
 ## Déploiement de l'instance `ids`
 
-Afin d'analyser le trafic réseau circulant sur l'infrastructure sans se placer en coupure, on déploie une instance dédiée **`ids`** (`i-004523ee9494ffd12`, `t3.micro`, dans `us-east-1a`).
+Afin d'analyser le trafic réseau circulant sur l'infrastructure sans se placer en coupure, on déploie une instance dédiée **`ids`**.
 
 ![](Pasted%20image%2020261208102652.png)
+
+## Configuration de `Snort` sur l'instance `ids`
+
+Afin de pouvoir détecter les attaques par injection SQL, on installe `Snort` sur l'instance `ids`.
+
+```bash
+sudo apt update
+sudo apt install build-essential libpcap-dev libpcre3-dev libdumbnet-dev bison flex zlib1g-dev liblzma-dev openssl libssl-dev
+sudo DEBIAN_FRONTEND=noninteractive apt install oinkmaster snort snort-rules-default
+sudo systemctl enable --now snort
+echo 'alert ip any any -> any 80 (msg: "Error Based SQL Injection Detected"; content: "%27"; sid:100000001;)' | sudo tee -a /etc/snort/rules/local.rules
+sudo systemctl restart snort
+```
+
 
 ## Configuration de la session de mise en miroir
 
@@ -179,31 +192,19 @@ Dans la section **Mise en miroir du trafic (*Traffic Mirroring*)** du VPC, on co
 
 Ce mécanisme permet à la sonde IDS de recevoir une copie passive des paquets définis par le filtre sans impacter la latence ni la disponibilité du trafic applicatif.
 
-## Configuration de `Snort` sur l'instance `ids`
-
-Afin de pouvoir détecter les attaques par injection SQL on installe `Snort` sur l'instance `ids`.
-
-```bash
-sudo apt update
-sudo apt install build-essential libpcap-dev libpcre3-dev libdumbnet-dev bison flex zlib1g-dev liblzma-dev openssl libssl-dev
-sudo DEBIAN_FRONTEND=noninteractive apt install oinkmaster snort snort-rules-default
-sudo systemctl enable --now snort
-echo 'alert ip any any -> any 80 (msg: "Error Based SQL Injection Detected"; content: "%27"; sid:1)
-```
-
 # Durcissement des groupes de sécurité
 
 On affine les règles entrantes et sortantes des deux groupes de sécurité (`GPB-VPC-TP1` et `GPR-VPC-TP1`) pour ne laisser passer que les flux strictement nécessaires.
 
-## Groupe de sécurité public : `GPB-VPC-TP1` (`sg-0adb599ec4f7c5899`)
+## Groupe de sécurité public : `GPB-VPC-TP1`
 
 ### Règles entrantes
 
-| Type | Protocole | Plage de ports | Source | Justification |
-| :--- | :---: | :---: | :--- | :--- |
-| `SSH` | `TCP` | `22` | `185.185.119.35/32` | Administration SSH restreinte à une IP publique autorisée |
-| `HTTP` | `TCP` | `80` | `0.0.0.0/0` | Accès public au serveur web |
-| `HTTPS` | `TCP` | `443` | `0.0.0.0/0` | Accès public chiffré au serveur web |
+| Type    | Protocole | Plage de ports | Source              | Justification                                                            |
+| :------ | :-------: | :------------: | :------------------ | :----------------------------------------------------------------------- |
+| `SSH`   |   `TCP`   |      `22`      | `185.185.119.35/32` | Administration SSH restreinte à une IP publique autorisée (IP de l'ISEN) |
+| `HTTP`  |   `TCP`   |      `80`      | `0.0.0.0/0`         | Accès public au serveur web                                              |
+| `HTTPS` |   `TCP`   |     `443`      | `0.0.0.0/0`         | Accès public chiffré au serveur web                                      |
 
 ![](Pasted%20image%2020261208104009.png)
 
@@ -219,13 +220,13 @@ On affine les règles entrantes et sortantes des deux groupes de sécurité (`GP
 
 ![](Pasted%20image%2020261208105808.png)
 
-## Groupe de sécurité privé : `GPR-VPC-TP1` (`sg-07bc5f0e8370d834c`)
+## Groupe de sécurité privé : `GPR-VPC-TP1`
 
 ### Règles entrantes
 
-| Type | Protocole | Plage de ports | Source | Justification |
-| :--- | :---: | :---: | :--- | :--- |
-| `SSH` | `TCP` | `22` | `sg-0adb599ec4f7c5899` (`GPB-VPC-TP1`) | Seules les instances du groupe public peuvent initier du SSH vers le privé |
+| Type  | Protocole | Plage de ports | Source        | Justification                                                              |
+| :---- | :-------: | :------------: | :------------ | :------------------------------------------------------------------------- |
+| `SSH` |   `TCP`   |      `22`      | `GPB-VPC-TP1` | Seules les instances du groupe public peuvent initier du SSH vers le privé |
 
 ![](Pasted%20image%2020261208104024.png)
 
