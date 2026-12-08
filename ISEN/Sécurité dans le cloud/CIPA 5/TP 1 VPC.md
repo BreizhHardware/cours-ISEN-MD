@@ -240,6 +240,53 @@ On affine les règles entrantes et sortantes des deux groupes de sécurité (`GP
 
 ![](Pasted%20image%2020261208104027.png)
 
+# Configuration des Network ACLs (NACL)
+
+En complément des groupes de sécurité (qui opèrent au niveau des instances et sont *stateful*), on associe une **NACL (*Network Access Control List*)** dédiée à chaque sous-réseau afin de filtrer le trafic à la frontière du sous-réseau.
+
+Les NACL étant **stateless**, il faut autoriser explicitement le trafic retour sur les **ports éphémères (`1024-65535` TCP)** ainsi que le flux **VXLAN (`UDP 4789`)** utilisé par le *Traffic Mirroring*.
+
+## NACL publique : `PUBLIC-NACL-VPC-TP1` (`PUBLIC-SUB-VPC-TP1`)
+
+### Règles entrantes
+
+| Règle | Protocole | Plage de ports | Source | Action | Justification |
+| :---: | :---: | :---: | :--- | :---: | :--- |
+| `100` | `TCP` | `80` | `0.0.0.0/0` | `Allow` | Trafic HTTP entrant vers `web` |
+| `110` | `TCP` | `443` | `0.0.0.0/0` | `Allow` | Trafic HTTPS entrant vers `web` |
+| `120` | `TCP` | `22` | `185.185.119.35/32` | `Allow` | Administration SSH depuis l'IP autorisée |
+| `130` | `TCP` | `1024-65535` | `0.0.0.0/0` | `Allow` | Trafic retour des connexions sortantes (`web`, NAT Gateway) |
+| `140` | `Tout` | `Tout` | `10.0.0.16/28` | `Allow` | Flux sortants du sous-réseau privé transitant par la NAT Gateway |
+| `150` | `UDP` | `4789` | `10.0.0.0/24` | `Allow` | Trafic VXLAN (*Traffic Mirroring*) |
+
+### Règles sortantes
+
+| Règle | Protocole | Plage de ports | Destination    | Action  | Justification                                                     |
+| :---: | :-------: | :------------: | :------------- | :-----: | :---------------------------------------------------------------- |
+| `100` |   `TCP`   |      `80`      | `0.0.0.0/0`    | `Allow` | Requêtes HTTP sortantes (`web` et NAT Gateway)                    |
+| `110` |   `TCP`   |     `443`      | `0.0.0.0/0`    | `Allow` | Requêtes HTTPS sortantes (`web` et NAT Gateway)                   |
+| `120` |   `TCP`   |      `22`      | `10.0.0.16/28` | `Allow` | Rebond SSH vers le sous-réseau privé                              |
+| `130` |   `TCP`   |  `1024-65535`  | `0.0.0.0/0`    | `Allow` | Réponses aux connexions entrantes et retour NAT vers le privé     |
+| `140` |   `UDP`   |     `4789`     | `10.0.0.0/24`  | `Allow` | Envoi du trafic VXLAN (*Traffic Mirroring*) vers l'instance `ids` |
+
+## NACL privée : `PRIVATE-NACL-VPC-TP1` (`PRIVATE-SUB-VPC-TP1`)
+
+### Règles entrantes
+
+| Règle | Protocole | Plage de ports | Source | Action | Justification |
+| :---: | :---: | :---: | :--- | :---: | :--- |
+| `100` | `TCP` | `22` | `10.0.0.0/28` | `Allow` | Rebond SSH entrant depuis le sous-réseau public |
+| `110` | `TCP` | `1024-65535` | `0.0.0.0/0` | `Allow` | Trafic retour des requêtes HTTP/HTTPS via la NAT Gateway |
+| `120` | `UDP` | `4789` | `10.0.0.0/28` | `Allow` | Réception du trafic VXLAN (*Traffic Mirroring*) sur `ids` |
+
+### Règles sortantes
+
+| Règle | Protocole | Plage de ports | Destination | Action | Justification |
+| :---: | :---: | :---: | :--- | :---: | :--- |
+| `100` | `TCP` | `80` | `0.0.0.0/0` | `Allow` | Accès HTTP sortant via la NAT Gateway |
+| `110` | `TCP` | `443` | `0.0.0.0/0` | `Allow` | Accès HTTPS sortant via la NAT Gateway |
+| `120` | `TCP` | `1024-65535` | `10.0.0.0/28` | `Allow` | Trafic retour de la session SSH vers `web` |
+
 # Déploiement et validation applicative (DVWA)
 
 Une fois le routage et les règles de filtrage validés, on installe l'application **DVWA (*Damn Vulnerable Web Application*)** sur l'instance `web`. L'accès depuis un navigateur externe sur l'IP publique de l'instance (`http://54.205.122.159/DVWA/login.php`) affiche correctement la page d'authentification.
@@ -317,5 +364,6 @@ Traffic Mirror Filter  : tmf-0a3619342c09d2b58
 | Administration de `bdd` | Aucune IP publique ; rebond SSH obligatoire depuis `GPB-VPC-TP1` vers `10.0.0.16/28` | Hermétique depuis Internet |
 | Accès Internet sortant de `bdd` | Route `0.0.0.0/0` vers `NAT-GATEWAY-VPC-TP1` et sortie HTTP/HTTPS uniquement | Maîtrisé |
 | Supervision réseau | Session Traffic Mirroring `tms-0fdd0e409d3755b29` vers l'instance `ids` | Actif (passif hors coupure) |
+| Filtrage périmétrique (NACL) | `PUBLIC-NACL-VPC-TP1` et `PRIVATE-NACL-VPC-TP1` (*stateless* : ports éphémères + `UDP 4789`) | Défense en profondeur |
 
 Ce TP permet de mettre en pratique les mécanismes fondamentaux de sécurisation d'un VPC AWS : isolation stricte des ressources internes dans un sous-réseau privé sans IP publique, contrôle fin des flux entrants et sortants par référencement croisé de groupes de sécurité, accès sortant maîtrisé via une passerelle NAT, et visibilité réseau passive grâce au *Traffic Mirroring*.
