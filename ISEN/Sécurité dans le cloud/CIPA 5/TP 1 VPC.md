@@ -1,16 +1,260 @@
+<div style="height: 86vh; display: flex; flex-direction: column; justify-content: space-between; text-align: center;">
+
+<div>
+
+![](Logo%20ISEN%20Ouest.png)
+
+<p style="font-size: 1.1em; text-transform: uppercase; letter-spacing: 2px; color: #555; margin-top: 15px; margin-bottom: 0;">ISEN Yncréa Ouest</p>
+<p style="font-size: 0.95em; color: #777; margin-top: 5px;">Majeure Cybersécurité - Sécurité dans le cloud</p>
+</div>
+
+  <div style="margin: auto 0; padding: 20px 0;">
+    <h1 style="font-size: 2.6em; font-weight: 800; border-bottom: none; margin-bottom: 15px;">Rapport de Travaux Pratiques</h1>
+    <h3 style="font-size: 1.45em; font-weight: normal; color: #444; border-bottom: none; margin-top: 0;">TP 1 - Architecture et Sécurisation d'un VPC AWS</h3>
+    <hr style="width: 35%; margin: 25px auto; border: 1px solid #999;">
+    <p style="font-size: 1.05em; color: #666; font-style: italic;">Segmentation réseau (Public / Privé) • Routage, IGW & NAT Gateway • Groupes de sécurité • Rebond SSH • Traffic Mirroring (IDS) • Déploiement DVWA</p>
+  </div>
+
+  <div style="border-top: 1px solid #ccc; padding-top: 20px;">
+    <table style="width: 100%; border: none; border-collapse: collapse; margin: auto;">
+      <tr style="border: none;">
+        <td style="text-align: left; border: none; vertical-align: top;">
+          <span style="color: #666; font-size: 0.9em; text-transform: uppercase;">Auteur :</span><br>
+          <strong style="font-size: 1.15em;">Félix MARQUET</strong><br>
+          <span style="color: #666;">FISA 5</span>
+        </td>
+        <td style="text-align: right; border: none; vertical-align: top;">
+          <span style="color: #666; font-size: 0.9em; text-transform: uppercase;">Date :</span><br>
+          <strong style="font-size: 1.1em;">08 décembre 2026</strong><br>
+          <span style="color: #666;">Année académique 2026-2027</span>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+
+<div style="page-break-after: always; break-after: page;"></div>
+
+```table-of-contents
+title: Sommaire
+style: nestedList # TOC style (nestedList|nestedOrderedList|inlineFirstLevel)
+minLevel: 0 # Include headings from the specified level
+maxLevel: 0 # Include headings up to the specified level
+include: 
+exclude: 
+includeLinks: true # Make headings clickable
+hideWhenEmpty: false # Hide TOC if no headings are found
+debugInConsole: false # Print debug info in Obsidian console
+```
+
+<div style="page-break-after: always; break-after: page;"></div>
+
+# Introduction
+
+L'objectif de ce premier TP est de concevoir, déployer et sécuriser une architecture réseau isolée dans AWS à l'aide d'un **VPC (*Virtual Private Cloud*)**. L'ensemble de l'infrastructure est déployé dans la région **`us-east-1` (Virginie du Nord)**.
+
+L'architecture mise en place sépare les ressources en deux zones distinctes :
+- Un **sous-réseau public**, exposé sur Internet pour héberger un serveur web (`web`) servant également de bastion SSH.
+- Un **sous-réseau privé**, sans exposition directe depuis Internet, destiné aux ressources sensibles comme la base de données (`bdd`), avec un accès sortant contrôlé via une passerelle NAT.
+
+À cela s'ajoutent un cloisonnement strict par **groupes de sécurité (*Security Groups*)**, la mise en place d'une sonde **IDS** recevant une copie du trafic via **Traffic Mirroring**, ainsi que le déploiement de l'application web **DVWA (*Damn Vulnerable Web Application*)** pour valider l'architecture de bout en bout.
+
+# Mise en place de l'architecture réseau du VPC
+
+## Création du VPC
+
+On commence par créer un VPC dédié nommé **`VPC-TP1`** (`vpc-0103f8a4f2eae506a`) avec le bloc d'adresses IPv4 **`10.0.0.0/24`**.
+
 ![](Pasted%20image%2020261208100750.png)
-![](Pasted%20image%2020261208100804.png)![](Pasted%20image%2020261208100814.png)
+
+## Découpage en sous-réseaux
+
+À l'intérieur de `VPC-TP1`, on crée deux sous-réseaux distincts afin de séparer la surface exposée des ressources internes :
+
+| Nom du sous-réseau | Identifiant | Rôle | État |
+| :--- | :---: | :--- | :---: |
+| `PUBLIC-SUB-VPC-TP1` | `subnet-0142bd770f8a10c0a` | Hébergement des ressources exposées (`web`, passerelle NAT) | `Available` |
+| `PRIVATE-SUB-VPC-TP1` | `subnet-0ab0b78e51d1478c9` | Hébergement des ressources internes non exposées (`bdd`, plage `10.0.0.16/28`) | `Available` |
+
+![](Pasted%20image%2020261208100804.png)
+
+## Tables de routage et passerelle Internet
+
+Pour différencier le comportement réseau des deux sous-réseaux, deux tables de routage dédiées sont créées en plus de la table principale par défaut (`rtb-0ddfe2ee413c8a139`) :
+
+| Table de routage | Identifiant | Sous-réseau associé | Principale |
+| :--- | :---: | :--- | :---: |
+| `PUBLIC-ROOTING-VPC-TP1` | `rtb-0defa60c1157ba3ba` | `subnet-0142bd770f8a10c0a` (`PUBLIC-SUB-VPC-TP1`) | Non |
+| `PRIVATE-ROOTING-VPC-TP1` | `rtb-0604b50a10c6943f9` | `subnet-0ab0b78e51d1478c9` (`PRIVATE-SUB-VPC-TP1`) | Non |
+| *(Table par défaut)* | `rtb-0ddfe2ee413c8a139` | Aucune association explicite | Oui |
+
+![](Pasted%20image%2020261208100814.png)
+
+On crée ensuite une passerelle Internet (**Internet Gateway**) nommée **`INTERNET-GATEWAY-VPC-TP1`** (`igw-0271e6d33242984c6`) et on l'attache à `VPC-TP1` (`vpc-0103f8a4f2eae506a`). C'est elle qui assure le routage entre le sous-réseau public et Internet via la table `PUBLIC-ROOTING-VPC-TP1`.
+
 ![](Pasted%20image%2020261208100824.png)
-![](Pasted%20image%2020261208101004.png)![](Pasted%20image%2020261208100848.png)![](Pasted%20image%2020261208100900.png)
+
+# Déploiement des instances et accès SSH par rebond
+
+## Création initiale des groupes de sécurité
+
+Avant de lancer les instances EC2, on crée deux groupes de sécurité dans `VPC-TP1` (en plus du groupe `default` `sg-00ca4a1fbf7908155`) afin d'appliquer le principe du moindre privilège :
+- **`GPB-VPC-TP1`** (`sg-0adb599ec4f7c5899`, description `Public`) pour les ressources du sous-réseau public.
+- **`GPR-VPC-TP1`** (`sg-07bc5f0e8370d834c`, description `prive`) pour les ressources du sous-réseau privé.
+
+![](Pasted%20image%2020261208101004.png)
+
+## Lancement des instances `web` et `bdd`
+
+On déploie deux instances EC2 de type `t3.micro` dans la zone de disponibilité `us-east-1a` :
+- **`web`** (`i-037212d781b300fd0`), placée dans le sous-réseau public avec l'adresse IP privée `10.0.0.4` et une IPv4 publique (`54.205.122.159`).
+- **`bdd`** (`i-048c85e9f3c0c0763`), placée dans le sous-réseau privé `PRIVATE-SUB-VPC-TP1` (`subnet-0ab0b78e51d1478c9`) avec l'adresse IP privée **`10.0.0.24`** et aucune adresse IPv4 publique.
+
+![](Pasted%20image%2020261208100848.png)
+
+## Validation du rebond SSH vers le sous-réseau privé
+
+L'instance `bdd` n'ayant pas d'IP publique, elle n'est pas joignable directement depuis Internet. On utilise donc l'instance `web` comme bastion SSH :
+1. Connexion SSH depuis le poste local vers l'instance publique `web` :
+```bash
+ssh ubuntu@54.205.122.159 -i VPC-TP1.pem
+```
+2. Depuis `web` (`10.0.0.4`), rebond SSH vers l'instance privée `bdd` (`10.0.0.24`) :
+```bash
+ssh -i ~/.ssh/VPC-TP1.pem ubuntu@10.0.0.24
+```
+
+![](Pasted%20image%2020261208100900.png)
+
+**Constat :** La connexion SSH sur `ubuntu@ip-10-0-0-24` (Ubuntu 26.04.1 LTS) fonctionne bien depuis `10.0.0.4`. En revanche, le message d'accueil affiche l'erreur suivante :
+
+```text
+Failed to connect to https://changelogs.ubuntu.com/meta-release-lts. Check your Internet connection or proxy settings
+```
+
+Cela confirme que le sous-réseau privé est bien isolé : l'instance `bdd` ne dispose d'aucun accès sortant vers Internet tant qu'une passerelle NAT n'est pas configurée.
+
+# Accès sortant du sous-réseau privé (NAT Gateway)
+
+Pour permettre à `bdd` d'accéder à Internet en sortie (mises à jour système, installation de paquets) sans jamais l'exposer aux connexions entrantes, on déploie une **passerelle NAT** publique dans le sous-réseau public :
+- **Nom** : `NAT-GATEWAY-VPC-TP1`
+- **Identifiant** : `nat-042eb879d729f3ab8`
+- **Type de connectivité** : `Public`
+- **Mode de disponibilité** : `Zonal`
+
 ![](Pasted%20image%2020261208100836.png)
+
+On met ensuite à jour la table de routage **`PRIVATE-ROOTING-VPC-TP1`** (`rtb-0604b50a10c6943f9`) pour router tout le trafic hors VPC (`0.0.0.0/0`) vers la passerelle NAT :
+
+| Destination | Cible | Statut | Rôle |
+| :--- | :--- | :---: | :--- |
+| `10.0.0.0/24` | `local` | `Actif` | Communications internes au VPC |
+| `0.0.0.0/0` | `nat-042eb879d729f3ab8` | `Actif` | Trafic sortant vers Internet via la NAT Gateway |
+
 ![](Pasted%20image%2020261208101458.png)
 
+# Surveillance du trafic par IDS (Traffic Mirroring)
+
+## Déploiement de l'instance `ids`
+
+Afin d'analyser le trafic réseau circulant sur l'infrastructure sans se placer en coupure, on déploie une instance dédiée **`ids`** (`i-004523ee9494ffd12`, `t3.micro`, dans `us-east-1a`).
+
 ![](Pasted%20image%2020261208102652.png)
+
+## Configuration de la session de mise en miroir
+
+Dans la section **Mise en miroir du trafic (*Traffic Mirroring*)** du VPC, on configure une session permettant de dupliquer le trafic de l'interface réseau de l'instance source vers une cible associée à l'IDS :
+
+| Paramètre                    | Valeur relevée            |
+| :--------------------------- | :------------------------ |
+| **Nom de la session**        | `TRAFFIC-MONITORING-W...` |
+| **Identifiant de session**   | `tms-0fdd0e409d3755b29`   |
+| **Source (ENI)**             | `eni-0dc313f562ea5ec14`   |
+| **Cible (*Mirror Target*)**  | `tmt-0af3ba8bdba8aa76c`   |
+| **Numéro de session**        | `1`                       |
+| **Filtre (*Mirror Filter*)** | `tmf-025c669d4499d69...`  |
+
 ![](Pasted%20image%2020261208103116.png)
+
+Ce mécanisme permet à la sonde IDS de recevoir une copie passive des paquets définis par le filtre sans impacter la latence ni la disponibilité du trafic applicatif.
+
+## Configuration de `Snort` sur l'instance `ids`
+
+Afin de pouvoir détecter les attaques par injection SQL on installe `Snort` sur l'instance `ids`.
+
+```bash
+sudo apt update
+sudo apt install build-essential libpcap-dev libpcre3-dev libdumbnet-dev bison flex zlib1g-dev liblzma-dev openssl libssl-dev
+sudo DEBIAN_FRONTEND=noninteractive apt install oinkmaster snort snort-rules-default
+sudo systemctl enable --now snort
+echo 'alert ip any any -> any 80 (msg: "Error Based SQL Injection Detected"; content: "%27"; sid:1)
+```
+
+# Durcissement des groupes de sécurité
+
+On affine les règles entrantes et sortantes des deux groupes de sécurité (`GPB-VPC-TP1` et `GPR-VPC-TP1`) pour ne laisser passer que les flux strictement nécessaires.
+
+## Groupe de sécurité public : `GPB-VPC-TP1` (`sg-0adb599ec4f7c5899`)
+
+### Règles entrantes
+
+| Type | Protocole | Plage de ports | Source | Justification |
+| :--- | :---: | :---: | :--- | :--- |
+| `SSH` | `TCP` | `22` | `185.185.119.35/32` | Administration SSH restreinte à une IP publique autorisée |
+| `HTTP` | `TCP` | `80` | `0.0.0.0/0` | Accès public au serveur web |
+| `HTTPS` | `TCP` | `443` | `0.0.0.0/0` | Accès public chiffré au serveur web |
+
 ![](Pasted%20image%2020261208104009.png)
+
+### Règles sortantes
+
+| Type | Protocole | Plage de ports | Destination | Justification |
+| :--- | :---: | :---: | :--- | :--- |
+| `HTTPS` | `TCP` | `443` | `0.0.0.0/0` | Flux sortants HTTPS (téléchargement de paquets, mises à jour) |
+| `SSH` | `TCP` | `22` | `10.0.0.16/28` | Rebond SSH autorisé uniquement vers le sous-réseau privé |
+| `HTTP` | `TCP` | `80` | `0.0.0.0/0` | Flux sortants HTTP |
+
+**Remarque :** Les règles sortantes HTTP/HTTPS doivent bien cibler `0.0.0.0/0` (et non `GPR-VPC-TP1`) afin que l'instance `web` puisse résoudre et télécharger les paquets nécessaires depuis Internet lors de l'installation du serveur web.
+
 ![](Pasted%20image%2020261208105808.png)
+
+## Groupe de sécurité privé : `GPR-VPC-TP1` (`sg-07bc5f0e8370d834c`)
+
+### Règles entrantes
+
+| Type | Protocole | Plage de ports | Source | Justification |
+| :--- | :---: | :---: | :--- | :--- |
+| `SSH` | `TCP` | `22` | `sg-0adb599ec4f7c5899` (`GPB-VPC-TP1`) | Seules les instances du groupe public peuvent initier du SSH vers le privé |
+
 ![](Pasted%20image%2020261208104024.png)
+
+### Règles sortantes
+
+| Type | Protocole | Plage de ports | Destination | Justification |
+| :--- | :---: | :---: | :--- | :--- |
+| `HTTPS` | `TCP` | `443` | `0.0.0.0/0` | Accès sortant HTTPS via la NAT Gateway |
+| `HTTP` | `TCP` | `80` | `0.0.0.0/0` | Accès sortant HTTP via la NAT Gateway |
+
 ![](Pasted%20image%2020261208104027.png)
 
+# Déploiement et validation applicative (DVWA)
+
+Une fois le routage et les règles de filtrage validés, on installe l'application **DVWA (*Damn Vulnerable Web Application*)** sur l'instance `web`. L'accès depuis un navigateur externe sur l'IP publique de l'instance (`http://54.205.122.159/DVWA/login.php`) affiche correctement la page d'authentification.
 
 ![](Pasted%20image%2020261208105750.png)
+
+Cela confirme le bon fonctionnement de l'ensemble de la chaîne : résolution de la route publique via `INTERNET-GATEWAY-VPC-TP1`, filtrage entrant sur le port TCP 80 par `GPB-VPC-TP1`, et capacité de l'instance `web` à récupérer ses dépendances en sortie.
+
+# Synthèse et bilan de sécurité
+
+| Composant / Flux | Configuration mise en place | Niveau de maîtrise |
+| :--- | :--- | :--- |
+| Cloisonnement réseau (`VPC-TP1`) | Séparation en deux sous-réseaux (`PUBLIC-SUB-VPC-TP1` / `PRIVATE-SUB-VPC-TP1`) | Isolé |
+| Accès entrant web (`web`) | Ports TCP 80 et 443 ouverts sur `0.0.0.0/0` via `GPB-VPC-TP1` | Contrôlé |
+| Administration SSH externe | Port TCP 22 restreint à `185.185.119.35/32` sur `GPB-VPC-TP1` | Restreint |
+| Administration de `bdd` | Aucune IP publique ; rebond SSH obligatoire depuis `GPB-VPC-TP1` vers `10.0.0.16/28` | Hermétique depuis Internet |
+| Accès Internet sortant de `bdd` | Route `0.0.0.0/0` vers `NAT-GATEWAY-VPC-TP1` et sortie HTTP/HTTPS uniquement | Maîtrisé |
+| Supervision réseau | Session Traffic Mirroring `tms-0fdd0e409d3755b29` vers l'instance `ids` | Actif (passif hors coupure) |
+
+Ce TP permet de mettre en pratique les mécanismes fondamentaux de sécurisation d'un VPC AWS : isolation stricte des ressources internes dans un sous-réseau privé sans IP publique, contrôle fin des flux entrants et sortants par référencement croisé de groupes de sécurité, accès sortant maîtrisé via une passerelle NAT, et visibilité réseau passive grâce au *Traffic Mirroring*.
