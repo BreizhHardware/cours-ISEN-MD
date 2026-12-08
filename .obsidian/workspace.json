@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ISEN/Stratégie des entreprises/CIPA 5/Cours 1.md",
+                "file": "ISEN/Sécurité dans le cloud/CIPA 5/TP 1 VPC.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Cours 1"
+              "title": "TP 1 VPC"
             }
           },
           {
@@ -247,11 +247,21 @@
   },
   "active": "e4257884676ee851",
   "lastOpenFiles": [
+    "Pasted image 20261208101458.png",
+    "Pasted image 20261208101004.png",
+    "Pasted image 20261208100900.png",
+    "Pasted image 20261208100848.png",
+    "Pasted image 20261208100836.png",
+    "Pasted image 20261208100824.png",
+    "Pasted image 20261208100814.png",
+    "Pasted image 20261208100804.png",
+    "Pasted image 20261208100750.png",
+    "ISEN/Stratégie des entreprises/CIPA 5/Cours 1.md",
+    "ISEN/Sécurité dans le cloud/CIPA 5/TP 1 VPC.md",
     "ISEN/Hygiène et sécurité du travail/CIPA5/Hygiène et sécurité du travail Cours 2.md",
     "ISEN/Hygiène et sécurité du travail/CIPA5/Hygiène et sécurité du travail Cours 1.md",
     "ISEN/Droit social et Ethique industrielle/CIPA 5/Droit social et Ethique industrielle Cours 2.md",
     "ISEN/Droit social et Ethique industrielle/CIPA 5/Droit social et Ethique industrielle Cours 1.md",
-    "ISEN/Stratégie des entreprises/CIPA 5/Cours 1.md",
     "ISEN/De l'expert au profane/CIPA 5/Cours 1.md",
     "ISEN/Stratégie des entreprises/CIPA 5",
     "ISEN/Stratégie des entreprises",
@@ -280,18 +290,8 @@
     "Pasted image 20261103104434.png",
     "ISEN/Sécurité offensive/CIPA5/HTB Nexus.md",
     "ISEN/Sécurité des applications/CIPA 5/Rapport Félix MARQUET.md",
-    "Pasted image 20261102111058.png",
-    "Pasted image 20261102111055.png",
-    "Pasted image 20261102111049.png",
-    "Pasted image 20261102105643.png",
-    "Capture d’écran 2026-11-02 à 10.53.50.png",
-    "Pasted image 20261102105156.png",
-    "Pasted image 20261102105154.png",
-    "Pasted image 20261102105151.png",
     "Compte_rendu.md",
     "file:/Users/felixmarquet/ownCloud/Personnel/Programation/py/CIPA5/Traitement d'image/TP3_1_FiltrageSpatialFrequentiel/Compte_rendu.md",
-    "file:/Users/felixmarquet/ownCloud/Personnel/Programation/py/CIPA5/Traitement d'image/TP  Partie 2 - Seuillage, détection et morphologie mathématique/TP2_1_SeuillageDetectionMorphologie/Compte_rendu.md",
-    "ISEN/Design Thinking/CIPA5/Design Thinking Cours 1.md",
-    "ISEN/Sécurité offensive/CIPA5/Cours 1.md"
+    "file:/Users/felixmarquet/ownCloud/Personnel/Programation/py/CIPA5/Traitement d'image/TP  Partie 2 - Seuillage, détection et morphologie mathématique/TP2_1_SeuillageDetectionMorphologie/Compte_rendu.md"
   ]
 }
