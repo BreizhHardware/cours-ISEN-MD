@@ -6,3 +6,8 @@
 ![](Pasted%20image%2020261208101458.png)
 
 ![](Pasted%20image%2020261208102652.png)
+![](Pasted%20image%2020261208103116.png)
+![](Pasted%20image%2020261208104009.png)
+![](Pasted%20image%2020261208104017.png)
+![](Pasted%20image%2020261208104024.png)
+![](Pasted%20image%2020261208104027.png)
