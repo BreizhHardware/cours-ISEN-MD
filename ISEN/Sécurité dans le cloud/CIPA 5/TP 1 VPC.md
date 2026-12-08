@@ -224,9 +224,10 @@ On affine les règles entrantes et sortantes des deux groupes de sécurité (`GP
 
 ### Règles entrantes
 
-| Type  | Protocole | Plage de ports | Source        | Justification                                                              |
-| :---- | :-------: | :------------: | :------------ | :------------------------------------------------------------------------- |
-| `SSH` |   `TCP`   |      `22`      | `GPB-VPC-TP1` | Seules les instances du groupe public peuvent initier du SSH vers le privé |
+| Type | Protocole | Plage de ports | Source | Justification |
+| :--- | :---: | :---: | :--- | :--- |
+| `SSH` | `TCP` | `22` | `GPB-VPC-TP1` | Seules les instances du groupe public peuvent initier du SSH vers le privé |
+| `UDP personnalisé` | `UDP` | `4789` | `GPB-VPC-TP1` | Réception du trafic VXLAN (*Traffic Mirroring*) vers l'instance `ids` |
 
 ![](Pasted%20image%2020261208104024.png)
 

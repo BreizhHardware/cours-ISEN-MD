@@ -227,7 +227,18 @@ def create_security_groups(
                 "UserIdGroupPairs": [
                     {"GroupId": gpb_id, "Description": f"SSH depuis {gpb_name}"}
                 ],
-            }
+            },
+            {
+                "IpProtocol": "udp",
+                "FromPort": 4789,
+                "ToPort": 4789,
+                "UserIdGroupPairs": [
+                    {
+                        "GroupId": gpb_id,
+                        "Description": f"Traffic Mirroring VXLAN depuis {gpb_name}",
+                    }
+                ],
+            },
         ],
     )
     _replace_default_egress(
