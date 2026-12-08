@@ -247,6 +247,65 @@ Une fois le routage et les règles de filtrage validés, on installe l'applicati
 
 Cela confirme le bon fonctionnement de l'ensemble de la chaîne : résolution de la route publique via `INTERNET-GATEWAY-VPC-TP1`, filtrage entrant sur le port TCP 80 par `GPB-VPC-TP1`, et capacité de l'instance `web` à récupérer ses dépendances en sortie.
 
+# Automatisation via un script python
+
+On a pu automatiser ce déploiement via un script python (`deploy_vpc_tp1.py`) disponible en annexe en utilisant le module `boto3`. Les arguments suivants sont disponibles :
+
+| Argument | Valeur par défaut | Description |
+| :--- | :--- | :--- |
+| `--suffix` | `VPC-TP1` | Suffixe de nommage appliqué à l'ensemble des ressources (ex. `VPC-TP1-PY`) |
+| `--region` | `us-east-1` | Région AWS cible |
+| `--az` | `us-east-1a` | Zone de disponibilité des sous-réseaux |
+| `--ssh-cidr` | `185.185.119.35/32` | Plage IP autorisée en SSH entrant sur le groupe public |
+| `--source-eni` | `None` | Identifiant de l'ENI source à mettre en miroir (ex. interface de `web`) |
+| `--target-eni` | `None` | Identifiant de l'ENI cible du mirroring (ex. interface de `ids`) |
+
+## Fonctionnement et choix techniques
+
+Le script déploie uniquement la couche réseau de l'infrastructure (sans les instances EC2) dans l'ordre des dépendances AWS :
+1. **VPC et sous-réseaux** : création du VPC (`10.0.0.0/24` avec activation du support et des noms d'hôtes DNS), du sous-réseau public (`10.0.0.0/28` avec attribution automatique d'IP publique) et du sous-réseau privé (`10.0.0.16/28`).
+2. **Connectivité Internet et routage** : création et attachement de l'Internet Gateway, allocation d'une Elastic IP pour la NAT Gateway publique (avec attente de l'état `available`), puis création et association des tables de routage publique (`0.0.0.0/0 -> IGW`) et privée (`0.0.0.0/0 -> NAT`).
+3. **Groupes de sécurité** : lors de la création d'un Security Group via l'API EC2, AWS ajoute automatiquement une règle sortante permissive (`0.0.0.0/0` sur tous les protocoles). Le script la révoque explicitement (`revoke_security_group_egress`) avant d'appliquer les règles restrictives du TP sur `GPB-<suffix>` et `GPR-<suffix>`.
+4. **Network ACLs (NACL)** : création de `PUBLIC-NACL-<suffix>` et `PRIVATE-NACL-<suffix>` puis remplacement des associations par défaut des sous-réseaux (`replace_network_acl_association`). Les NACL étant *stateless*, les plages de ports éphémères (`1024-65535` TCP) sont ouvertes pour le trafic retour, ainsi que le port `UDP 4789` (VXLAN) utilisé par AWS pour le *Traffic Mirroring*.
+5. **Traffic Mirroring** : création systématique du *Traffic Mirror Filter* (`TRAFFIC-FILTER-<suffix>`) en entrée et en sortie. La création de la cible et de la session exigeant les ENI des instances `ids` et `web`, elles sont créées automatiquement si `--source-eni` et `--target-eni` sont renseignés.
+
+## Exemple d'exécution
+
+L'environnement virtuel Python est géré avec `uv` dans `.venv` :
+
+```bash
+(CIPA 5) (base) ╭─ 👨‍💼 **felixmarquet** at 💻 **MacBook-Pro-de-Felix** in 📁 **ISEN/Sécurité dans le cloud/CIPA 5** on (🌿 **main** **•2** **✗****)**
+╰─**λ** .venv/bin/python deploy_vpc_tp1.py --suffix VPC-TP1-PY
+[+] VPC créé (VPC-TP1-PY) : vpc-0a2b7979273d86952 (10.0.0.0/24)
+[+] Sous-réseau public (PUBLIC-SUB-VPC-TP1-PY) : subnet-0c1e81be1281c00fb (10.0.0.0/28)
+[+] Sous-réseau privé  (PRIVATE-SUB-VPC-TP1-PY) : subnet-0f14b100b51678be0 (10.0.0.16/28)
+[+] Internet Gateway attachée (INTERNET-GATEWAY-VPC-TP1-PY) : igw-0e72d7a118813da6a
+[*] Création de la NAT Gateway nat-0bd5cf4ae2d59b4f0 (attente disponibilité)...
+[+] NAT Gateway disponible (NAT-GATEWAY-VPC-TP1-PY) : nat-0bd5cf4ae2d59b4f0 (EIP: eipalloc-0d442a1795734d9c9)
+[+] Table de routage publique (PUBLIC-ROOTING-VPC-TP1-PY)  : rtb-02b777e9d2af70804 -> igw-0e72d7a118813da6a
+[+] Table de routage privée   (PRIVATE-ROOTING-VPC-TP1-PY) : rtb-0ac01e2c4ee7aa248 -> nat-0bd5cf4ae2d59b4f0
+[+] Security Group public (GPB-VPC-TP1-PY) : sg-01f2796ef6f8b5fd3
+[+] Security Group privé  (GPR-VPC-TP1-PY) : sg-0ec5f99ae4a985c8f
+[+] NACL publique (PUBLIC-NACL-VPC-TP1-PY)  : acl-07b1e7292feda6b69 -> subnet-0c1e81be1281c00fb
+[+] NACL privée   (PRIVATE-NACL-VPC-TP1-PY) : acl-0695514aebe580e94 -> subnet-0f14b100b51678be0
+[+] Traffic Mirror Filter créé (TRAFFIC-FILTER-VPC-TP1-PY) : tmf-0a3619342c09d2b58
+[!] Traffic Mirror Target/Session non créées : aucune ENI source/cible fournie (les instances EC2 ne sont pas créées par ce script). Relancer avec --source-eni <eni-web> --target-eni <eni-ids> si besoin.
+
+=== Récapitulatif de l'infrastructure créée (VPC-TP1-PY) ===
+VPC                    : vpc-0a2b7979273d86952
+Subnet public          : subnet-0c1e81be1281c00fb
+Subnet privé           : subnet-0f14b100b51678be0
+Internet Gateway       : igw-0e72d7a118813da6a
+NAT Gateway / EIP      : nat-0bd5cf4ae2d59b4f0 / eipalloc-0d442a1795734d9c9
+Route table publique   : rtb-02b777e9d2af70804
+Route table privée     : rtb-0ac01e2c4ee7aa248
+Security Group public  : sg-01f2796ef6f8b5fd3
+Security Group privé   : sg-0ec5f99ae4a985c8f
+NACL publique          : acl-07b1e7292feda6b69
+NACL privée            : acl-0695514aebe580e94
+Traffic Mirror Filter  : tmf-0a3619342c09d2b58
+```
+
 # Synthèse et bilan de sécurité
 
 | Composant / Flux | Configuration mise en place | Niveau de maîtrise |
