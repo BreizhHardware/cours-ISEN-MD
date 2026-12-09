@@ -1,0 +1,15 @@
+{
+    "Credentials": {
+        "AccessKeyId": "ASIA2CGK3UZ7NY3PSIVE",
+        "SecretAccessKey": "7BXRclv9C8GX11giFk80D9hmaZ8eHzfx6tDDJgPJ",
+        "SessionToken": "IQoJb3JpZ2luX2VjEC4aCXVzLWVhc3QtMSJHMEUCICmMYfNS/5kSWHFAsRBKoEFn0+G8m9+SX+scgqceQMt/AiEAuBJkEC7c1s73jSrgsQGj10sqdrGOV2BvJ/X0D5nRBrUqmAII9v//////////ARAEGgw2OTE5MTUxNzE0NTQiDA6Yu0/DIE4BBSo8MCrsATg0mS5yug48dCchh4EYZR2l1h5nmvv9otFplSmsyrSIjTrEEjDJmgsqJ55PMDXJjBP1t+XyKwLaj+OsMcFixNnHRq3WunlzUC+1cKUc4TVlf+8XYcAtKX1Qlijodei4/OtYAc92av0t1BQ8l0pk0RxpgcZdC46nHPsAf5Xr3uLZUhVJJkVkgzjjIWIDJvpV87fN5+XQAt8LqbVQCzWk0oe3p9saxYR7dBqsqizH3dNQBNMaTSO+cpl53uptYotuGAeob0jnfFOK4XDDV25sDNshZ1q3xFg+vWEnuywyH1cgO511Uso8mK4sLyE1MK6p5dgGOp0BAZnC3o3MG59BBx303esRTlCnllJ87NqwqrP3P6R85xKisp9hLWrRubYZML6qNWpA7ihDNCIw2dDz+30DCAwvGZcg9wEV2rhjoKrf3b0x5uPDzJk6I8i0Y7Vu5WNETLrIxGlAYMrSOWAqT5gJZPy03qTxOC7vyYuPAY0wQHu797Gwy1B820px5y+0lAr6sbuDAMkV9SoXyNuoZndWnQ==",
+        "Expiration": "2026-12-09T14:16:30+00:00"
+    },
+    "AssumedRoleUser": {
+        "AssumedRoleId": "AROA2CGK3UZ7JDA5PPG2T:tp",
+        "Arn": "arn:aws:sts::691915171454:assumed-role/felix-marquet-role/tp"
+    },
+    "PackedPolicySize": 17,
+    "SessionTokenUtilization": 17,
+    "SessionTokenSize": 732
+}
