@@ -30,3 +30,4 @@ Europe
 Rue Claude Bernard, Lille
 
 # Exo 10
+Paris
