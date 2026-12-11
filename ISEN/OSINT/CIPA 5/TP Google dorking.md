@@ -20,9 +20,34 @@ https://www.abe-infoservice.fr/fr/liste-noire
 ![](Pasted%20image%2020261211134626.png)
 RIP Boso le rate limite
 
+https://www.signal-arnaques.com/scam/view/829481
+
+https://www.signal-arnaques.com/scam/view/737857
+
+https://www.signal-arnaques.com/scam/view/841146
+
 # Trouver un document PDF officiel français consacré à l'hameçonnage (ANSSI, CERT-FR ou Cybermalveillance)
 
 ![](Pasted%20image%2020261211135040.png)
 https://www.cybermalveillance.gouv.fr/medias/2022/12/230417_FicheReflexe_Hameconnage.pdf
 
-# Trouver le communiqué d'Europol sur le démantèlement d'une plateforme de "phishing-as-a-serv"
+# Trouver le communiqué d'Europol sur le démantèlement d'une plateforme de "phishing-as-a-service" en 2024 ; relever le nombre de domaines d'hameçonnage associés
+
+![](Pasted%20image%2020261211135251.png)
+https://www.europol.europa.eu/media-press/newsroom/news/global-phishing-service-platform-taken-down-in-coordinated-public-private-action
+
+330 domaines
+
+# Trouver dans la presse régionale l'escroquerie au bitcoin qui a couté 5.5 millions d'euros à une famille d'entrepreneurs du pays de Fougères, puis reconstituer : date et origine de la plainte, service enquêteur, préjudice de la famille et préjudice total, décisions de la cour d'appel de Rennes et leurs dates. L'identité du mis en cause n'est pas demandée.
+
+![](Pasted%20image%2020261211135558.png)
+https://france3-regions.franceinfo.fr/bretagne/ille-et-vilaine/rennes/une-famille-arnaquee-de-5-5-millions-d-euros-dans-une-escroquerie-au-bitcoin-3105730.html
+https://www.letelegramme.fr/bretagne/escroquerie-au-bitcoin-55-millions-de-prejudice-pour-un-pere-et-son-fils-de-fougeres-6769013.php
+
+Date: décembre 2023
+Origine: Père et fils avaient donc fait 5,5 millions d'euros de virements adressés sur un compte polonais, celui d'une plateforme en ligne permettant d'investir en cryptomonnaie. Mais, un mois avant la plainte, les trois investisseurs avaient commencé à avoir des doutes en constatant que la société était inscrite sur la liste noire de l'Autorité des marchés financiers (AMF).
+Service enquêteur: La Section de recherches (SR) de Rennes
+Préjudice de la famille: 5,5 Millions d'euros
+Préjudice total: 12 millions d'euros
+décisions de la cour d'appel de Rennes: maintenir en détention
+date: jeudi 6 février 2025
