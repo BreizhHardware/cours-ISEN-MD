@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ISEN/OSINT/CIPA 5/Cours 1.md",
+                "file": "ISEN/OSINT/CIPA 5/TP Google dorking.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Cours 1"
+              "title": "TP Google dorking"
             }
           },
           {
@@ -259,8 +259,15 @@
   },
   "active": "e4257884676ee851",
   "lastOpenFiles": [
-    "ISEN/Prospective innovation/CIPA 5/Prospective innovation Cours 1.md",
+    "media/Pasted image 20261211135040.png",
+    "media/Pasted image 20261211134626.png",
+    "media/Pasted image 20261211134526.png",
+    "media/Pasted image 20261211134311.png",
+    "media/Pasted image 20261211134034.png",
+    "media/Pasted image 20261211133755.png",
     "ISEN/OSINT/CIPA 5/Cours 1.md",
+    "ISEN/OSINT/CIPA 5/TP Google dorking.md",
+    "ISEN/Prospective innovation/CIPA 5/Prospective innovation Cours 1.md",
     "ISEN/OSINT/CIPA 5",
     "ISEN/OSINT",
     "ISEN/Sécurité dans le cloud/CIPA 5/TP 2 IAM.md",
@@ -272,11 +279,6 @@
     "media/Pasted image 20261209141750.png",
     "media/Pasted image 20261209141646.png",
     "ISEN/Sécurité dans le cloud/CIPA 5/TP IAM/identifiants-role.txt",
-    "media/Pasted image 20261209141521.png",
-    "media/Pasted image 20261209141500.png",
-    "media/Pasted image 20261209141227.png",
-    "media/Pasted image 20261209141213.png",
-    "media/Pasted image 20261209141151.png",
     "ISEN/Sécurité dans le cloud/CIPA 5/TP IAM/listecles.json",
     "ISEN/Sécurité dans le cloud/CIPA 5/TP IAM/trust.json",
     "ISEN/Sécurité dans le cloud/CIPA 5/TP 2 IAM MARQUET.pdf",
@@ -302,8 +304,6 @@
     "ISEN/Sécurité Réseau/CIPA 5/Cours 2.md",
     "ISEN/Sécurité Réseau/CIPA 5/Cours 1.md",
     "ISEN/Sécurité offensive/CIPA5/HTB Enigma.md",
-    "ISEN/Sécurité offensive/CIPA5/HTB Touch.md",
-    "ISEN/Sécurité offensive/CIPA5/Attente rapport.md",
-    "ISEN/Sécurité offensive/CIPA5/HTB Nexus.md"
+    "ISEN/Sécurité offensive/CIPA5/HTB Touch.md"
   ]
 }
