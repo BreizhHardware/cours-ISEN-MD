@@ -9,3 +9,24 @@ https://www.google.com/search?sca_esv=b060319fd2191bba&vit=img&aep=107&cs=0&sxsr
 
 # Exo 3
 Pays: France
+
+# Exo 4
+Ville:  La Canée, Grèce
+35° 31' 1,824" N 24° 1' 3,106" E
+
+# Exo 5
+Pays: France
+
+# Exo 6
+Les sables d'olonnes
+
+# Exo 7
+Europe
+
+# Exo 8
+ New York, NY 10017, États-Unis
+
+# Exo 9
+Rue Claude Bernard, Lille
+
+# Exo 10
