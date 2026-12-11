@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ISEN/OSINT/CIPA 5/TP Yandex Dorking.md",
+                "file": "ISEN/OSINT/CIPA 5/TP GEOINT et IMINT.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "TP Yandex Dorking"
+              "title": "TP GEOINT et IMINT"
             }
           },
           {
@@ -257,21 +257,23 @@
       "obsidian-excalidraw-plugin:New drawing": false
     }
   },
-  "active": "e4257884676ee851",
+  "active": "86048d51ed600386",
   "lastOpenFiles": [
-    "media/Pasted image 20261211145534.png",
-    "media/Pasted image 20261211145308.png",
-    "media/Pasted image 20261211145043.png",
-    "media/Pasted image 20261211144930.png",
-    "media/Pasted image 20261211144652.png",
-    "ISEN/OSINT/CIPA 5/TP Google dorking.md",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo9.png",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo8.jpg",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo7.png",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo6.jpg",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo5.png",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo4.jpg",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo3.jpg",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo2.png",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo10.png",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo1.png",
+    "ISEN/OSINT/CIPA 5/TP1 GEOINT",
     "ISEN/OSINT/CIPA 5/TP Yandex Dorking.md",
-    "media/Pasted image 20261211135558.png",
-    "media/Pasted image 20261211135251.png",
-    "media/Pasted image 20261211135040.png",
-    "media/Pasted image 20261211134626.png",
-    "media/Pasted image 20261211134526.png",
-    "media/Pasted image 20261211134311.png",
+    "ISEN/OSINT/CIPA 5/TP GEOINT et IMINT.md",
+    "media/Pasted image 20261211145534.png",
+    "ISEN/OSINT/CIPA 5/TP Google dorking.md",
     "ISEN/OSINT/CIPA 5/Cours 1.md",
     "ISEN/Prospective innovation/CIPA 5/Prospective innovation Cours 1.md",
     "ISEN/OSINT/CIPA 5",
@@ -284,7 +286,6 @@
     "ISEN/Sécurité dans le cloud/CIPA 5/TP IAM/trust.json",
     "ISEN/Sécurité dans le cloud/CIPA 5/TP 2 IAM MARQUET.pdf",
     "ISEN/Sécurité dans le cloud/CIPA 5/TP IAM/asmrole.json",
-    "ISEN/Sécurité dans le cloud/CIPA 5/TP IAM/ma-cle.txt",
     "ISEN/Sécurité dans le cloud/CIPA 5/TP 1 VPC.md",
     "ISEN/Sécurité dans le cloud/CIPA 5/Sécurité dans le cloud.md",
     "media/Protocol Data Units (PDU).md",
@@ -303,7 +304,6 @@
     "ISEN/Gestion de projet/CIPA 5/Marquet_Felix_GDP_S1.md",
     "ISEN/Gestion de projet/CIPA 5/Cours 1.md",
     "ISEN/Sécurité Réseau/CIPA 5/Cours 2.md",
-    "ISEN/Sécurité Réseau/CIPA 5/Cours 1.md",
-    "ISEN/Sécurité offensive/CIPA5/HTB Enigma.md"
+    "ISEN/Sécurité Réseau/CIPA 5/Cours 1.md"
   ]
 }
