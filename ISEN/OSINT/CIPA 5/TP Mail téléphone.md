@@ -136,3 +136,72 @@ La banque a relevé dans les échanges avec les recrues l'adresse kashnomade@out
 121 websites checked in 10.03 seconds
 ```
 
+![](Pasted%20image%2020261214170122.png)
+
+```Bash
+(base) ╭─ 👨‍💼 felixmarquet at 💻 MacBook-Pro-de-Felix in 📁 Personnel/Documents/hermes-memory on (🌿 main •1 ✗)
+╰─λ h8mail -t kashnomade@outlook.fr                   
+/Users/felixmarquet/Library/Application Support/pipx/venvs/h8mail/lib/python3.15/site-packages/h8mail/utils/url.py:19: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  "http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\(\), ]|(?:%[0-9a-fA-F][0-9a-fA-F]))+",
+ 		  Official h8mail posts: 
+		  https://khast3x.club/tags/h8mail/
+
+ 
+	  Version 2.5.6 - "ROCKSMASSON.6"  
+ 
+ 	._____. ._____.     ;____________;
+ 	| ._. | | ._. |     ;   h8mail   ;
+ 	| !_| |_|_|_! |     ;------------;
+ 	!___| |_______!  Heartfelt Email OSINT
+ 	.___|_|_| |___.    Use responsibly
+ 	| ._____| |_. | ;____________________;
+ 	| !_! | | !_! | ; github.com/khast3x ;
+ 	!_____! !_____! ;--------------------;
+ 	
+[>] h8mail is up to date
+[~] Removing duplicates
+[>] Targets:
+[>] kashnomade@outlook.fr
+[~] scylla.so is down, skipping
+[~] Target factory started for kashnomade@outlook.fr
+[~] [kashnomade@outlook.fr]>[hunter.io public]
+[!] hunter.io (public API) error: kashnomade@outlook.fr
+'data'
+
+ __________________________________________________________________________________________
+ 
+[>] Showing results for kashnomade@outlook.fr
+
+[~] No results founds
+__________________________________________________________________________________________
+
+
+
+                                   Session Recap:  
+
+
+                 Target                  |                   Status                  
+__________________________________________________________________________________________
+
+         kashnomade@outlook.fr           |               Not Compromised              
+__________________________________________________________________________________________
+
+Execution time (seconds):   0.14687585830688477  
+```
+
+```Bash
+ignorant
+
+*******************
+   +33 744873855
+*******************
+[-] amazon.com
+[+] instagram.com
+[x] snapchat.com
+
+[+] Phone number used, [-] Phone number not used, [x] Rate limit
+3 websites checked in 0.62 seconds
+```
+
+Dans le fichier on trouve username = kashnomade56
+
