@@ -17,3 +17,17 @@
 - Public visé
 - Organisation
 - Mise en forme
+
+## Structure
+- Résumé exécutif (synthèse concise)
+	- Principaux renseignements obtenus
+	- Recommandations clés
+- Introduction / Avant-propos
+	- Contexte: Raison d'être du rapport
+	- Objectif du rapport
+	- Méthodologie utilisée pour la collecte et l'analyse de données
+- Développement du contenu
+- Reconnandations
+- Anexes
+	- Sources
+	- Captures d'écrans
