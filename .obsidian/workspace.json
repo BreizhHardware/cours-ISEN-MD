@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ISEN/OSINT/CIPA 5/Cours 1.md",
+                "file": "ISEN/OSINT/CIPA 5/TP Pseudo.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Cours 1"
+              "title": "TP Pseudo"
             }
           },
           {
@@ -259,11 +259,12 @@
   },
   "active": "e4257884676ee851",
   "lastOpenFiles": [
+    "ISEN/OSINT/CIPA 5/Cours 1.md",
+    "ISEN/OSINT/CIPA 5/TP Pseudo.md",
     "ISEN/OSINT/CIPA 5/TP Overpass Turo.md",
     "ISEN/OSINT/CIPA 5/TP GEOINT et IMINT.md",
     "ISEN/Sécurité dans le cloud/CIPA 5/VPC-Slides.pdf",
     "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo3.jpg",
-    "ISEN/OSINT/CIPA 5/Cours 1.md",
     "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo9.png",
     "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo8.jpg",
     "ISEN/OSINT/CIPA 5/TP1 GEOINT/Exo7.png",
@@ -303,7 +304,6 @@
     "Stage CSI/Stockmanager/Drawing 2026-09-01 16.08.10.excalidraw.md",
     "ISEN/Gestion de projet/CIPA 5/Marquet_Felix_GDP_S1.md",
     "ISEN/Gestion de projet/CIPA 5/Cours 1.md",
-    "ISEN/Sécurité Réseau/CIPA 5/Cours 2.md",
-    "ISEN/Sécurité Réseau/CIPA 5/Cours 1.md"
+    "ISEN/Sécurité Réseau/CIPA 5/Cours 2.md"
   ]
 }
