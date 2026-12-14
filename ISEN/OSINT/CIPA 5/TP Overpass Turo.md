@@ -235,27 +235,71 @@ out center tags;
 # Quelle est l'adresse de la banque la plus proche d'un café appelé "Yo Home Oriental Lifestyle" dans le centre de Londres ?
 
 ```JSON
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-14T08:40:20Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
 
+{
+  "type": "way",
+  "id": 750447448,
+  "center": {
+    "lat": 51.5229360,
+    "lon": -0.1362653
+  },
+  "tags": {
+    "addr:city": "London",
+    "addr:housenumber": "164-167",
+    "addr:street": "Tottenham Court Road",
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "Santander",
+    "brand:wikidata": "Q7420065",
+    "check_date": "2026-07-09",
+    "drive_through": "no",
+    "level": "0",
+    "name": "Santander",
+    "payment:american_express": "yes",
+    "payment:contactless": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "wheelchair": "yes"
+  }
+}
+
+  ]
+}
 ```
 
 ```Overpass
 [out:json][timeout:120][bbox:51.28,-0.51,51.70,0.33];
 nwr["name"~"Yo Home",i]["amenity"="cafe"]->.cafe;
 
-nwr["amenity"="bank"](around.cafe:50)->.r50;
 nwr["amenity"="bank"](around.cafe:100)->.r100;
-nwr["amenity"="bank"](around.cafe:150)->.r150;
 nwr["amenity"="bank"](around.cafe:200)->.r200;
 nwr["amenity"="bank"](around.cafe:300)->.r300;
+nwr["amenity"="bank"](around.cafe:500)->.r500;
+nwr["amenity"="bank"](around.cafe:1000)->.r1000;
 
-(.r100; - .r50;)->.d100;
-(.r150; - .r100;)->.d150;
-(.r200; - .r150;)->.d200;
-(.r300; - .r200;)->.d300;
-
-foreach.r50->.b(make result radius=50,name=b.set(t["name"]);out;);
-foreach.d100->.b(make result radius=100,name=b.set(t["name"]);out;);
-foreach.d150->.b(make result radius=150,name=b.set(t["name"]);out;);
-foreach.d200->.b(make result radius=200,name=b.set(t["name"]);out;);
-foreach.d300->.b(make result radius=300,name=b.set(t["name"]);out;);
+if (r100.count(nwr) > 0) {
+  .r100 out center tags;
+} else {
+  if (r200.count(nwr) > 0) {
+    .r200 out center tags;
+  } else {
+    if (r300.count(nwr) > 0) {
+      .r300 out center tags;
+    } else {
+      if (r500.count(nwr) > 0) {
+        .r500 out center tags;
+      } else {
+        .r1000 out center tags;
+      }
+    }
+  }
+}
 ```
