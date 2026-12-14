@@ -80,3 +80,6 @@ Interests (tags): messaging, social, apps, education
 
 https://x.com/kash_nomade
 https://www.snapchat.com/@kash_nomade
+https://linktr.ee/kashnomade
+https://fr.pinterest.com/kashnomade/
+
