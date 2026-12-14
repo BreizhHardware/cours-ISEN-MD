@@ -9,3 +9,11 @@
 	- L'entreprise a subi une cyberattque de type ransomware
 - Renseignement
 	- L'entreprise a probablement payé une rançon pour déchiffrer ses données
+
+# Rédiger un rapport
+
+- Clarté et concision
+- Objectivité et preuves
+- Public visé
+- Organisation
+- Mise en forme
