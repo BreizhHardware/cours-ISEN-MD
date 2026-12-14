@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ISEN/OSINT/CIPA 5/TP Pseudo.md",
+                "file": "ISEN/OSINT/CIPA 5/TP Mail téléphone.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "TP Pseudo"
+              "title": "TP Mail téléphone"
             }
           },
           {
@@ -259,8 +259,10 @@
   },
   "active": "e4257884676ee851",
   "lastOpenFiles": [
-    "ISEN/OSINT/CIPA 5/Cours 1.md",
+    "ISEN/OSINT/CIPA 5/fuite_forum_cashout.txt",
     "ISEN/OSINT/CIPA 5/TP Pseudo.md",
+    "ISEN/OSINT/CIPA 5/TP Mail téléphone.md",
+    "ISEN/OSINT/CIPA 5/Cours 1.md",
     "ISEN/OSINT/CIPA 5/TP Overpass Turo.md",
     "ISEN/OSINT/CIPA 5/TP GEOINT et IMINT.md",
     "ISEN/Sécurité dans le cloud/CIPA 5/VPC-Slides.pdf",
@@ -302,8 +304,6 @@
     "ISEN/Gestion de projet/Drawing 2026-11-12 10.24.49.excalidraw.md",
     "Excalidraw/Drawing 2026-11-12 10.24.49.excalidraw.md",
     "Stage CSI/Stockmanager/Drawing 2026-09-01 16.08.10.excalidraw.md",
-    "ISEN/Gestion de projet/CIPA 5/Marquet_Felix_GDP_S1.md",
-    "ISEN/Gestion de projet/CIPA 5/Cours 1.md",
-    "ISEN/Sécurité Réseau/CIPA 5/Cours 2.md"
+    "ISEN/Gestion de projet/CIPA 5/Marquet_Felix_GDP_S1.md"
   ]
 }
